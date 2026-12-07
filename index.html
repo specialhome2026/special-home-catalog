@@ -1,0 +1,242 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>كتالوج سبيشال هوم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Sora:wght@500;600;700;800&display=swap">
+<style>
+/* layout: an asymmetric hero (copy + a tilted stack of the catalog's own product tiles), a sticky accent-coded
+   category rail, and a photo-grid of the catalog pages themselves — the product is the imagery, so the chrome stays quiet */
+:root{
+  --bg:#F6F8FC; --surface:#FFFFFF; --ink:#0B1442; --muted:#5B6584; --line:#E1E7F3;
+  --brand:#10257A; --brand-2:#0B6FD1; --accent:#FFC700; --accent-ink:#1A1300;
+  --wa:#1FAE55;
+  --c-elec:#1455C4; --c-vac:#0E8F72; --c-steam:#C2660B;
+  --font-ar:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+  --font-d:"Sora","Segoe UI",Arial,sans-serif;
+  --r:20px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#070B1E; --surface:#111936; --ink:#EEF1FB; --muted:#9BA6CC; --line:#223;
+  --brand:#2B4FD6; --brand-2:#1E8FEA; --accent:#FFC700; --accent-ink:#1A1300; color-scheme:dark;
+  --c-elec:#5B8CF0; --c-vac:#39C79E; --c-steam:#F0A24E;
+}}
+:root[data-theme="dark"]{
+  --bg:#070B1E; --surface:#111936; --ink:#EEF1FB; --muted:#9BA6CC; --line:#223;
+  --brand:#2B4FD6; --brand-2:#1E8FEA; --accent:#FFC700; --accent-ink:#1A1300; color-scheme:dark;
+  --c-elec:#5B8CF0; --c-vac:#39C79E; --c-steam:#F0A24E;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ar);direction:rtl;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--brand)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+img{max-width:100%}
+h1,h2{text-wrap:balance;margin:0}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{background:var(--brand);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:0;position:relative;overflow:hidden}
+.hero-in{max-width:1180px;margin:0 auto;position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:880px){.hero-in{grid-template-columns:1.05fr .95fr;align-items:center;gap:8px}}
+.hero-copy{padding-block:18px 36px;position:relative;z-index:2}
+.brandmark{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:28px}
+.brandmark svg{flex:none}
+.brandmark b{font-family:var(--font-d);font-weight:800;font-size:18px;letter-spacing:.4px}
+.brandmark span{font-family:var(--font-d);font-size:9.5px;letter-spacing:1.6px;color:#BFD4FF;display:block;margin-top:2px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(255,199,0,.14);border:1px solid rgba(255,199,0,.4);color:var(--accent);font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:999px;margin-bottom:16px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.hero h1{color:#fff;font-size:clamp(28px,4.6vw,46px);font-weight:800;line-height:1.2;max-width:560px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:#C7D7F8;font-size:15.5px;margin-top:14px;max-width:470px;line-height:1.8}
+.feat-strip{display:flex;flex-wrap:wrap;gap:0;margin-top:26px;border-top:1px solid rgba(255,255,255,.14);padding-top:18px}
+.feat{display:flex;align-items:center;gap:9px;padding-inline-end:22px;margin-inline-end:22px;border-inline-end:1px solid rgba(255,255,255,.14)}
+.feat:last-child{border-inline-end:none}
+.feat svg{flex:none;color:var(--accent)}
+.feat b{display:block;color:#fff;font-size:13.5px;font-weight:700}
+.feat span{display:block;color:#9FB4E0;font-size:11px;margin-top:1px}
+.hero-cta{margin-top:26px}
+.wabtn{background:var(--wa);color:#fff;font-weight:700;font-size:15px;padding:14px 24px;border-radius:13px;display:inline-flex;align-items:center;gap:9px;text-decoration:none;box-shadow:0 14px 28px -10px rgba(0,0,0,.45)}
+.wabtn svg{flex:none}
+
+/* hero collage of real catalog tiles */
+.collage{position:relative;height:300px;z-index:1}
+@media(min-width:880px){.collage{height:420px}}
+.collage .tile{position:absolute;border-radius:16px;overflow:hidden;box-shadow:0 20px 40px -14px rgba(0,0,0,.5);border:3px solid rgba(255,255,255,.08)}
+.collage .tile img{display:block;width:100%;height:100%;object-fit:cover}
+.collage .t1{width:52%;aspect-ratio:1;top:6%;right:4%;transform:rotate(4deg);z-index:3}
+.collage .t2{width:42%;aspect-ratio:1;top:34%;right:46%;transform:rotate(-7deg);z-index:2}
+.collage .t3{width:38%;aspect-ratio:1;bottom:2%;right:18%;transform:rotate(-2deg);z-index:1}
+@media(max-width:879px){.collage{margin-top:4px}.collage .t1{width:48%;top:2%}.collage .t2{width:38%;top:30%}.collage .t3{width:34%;bottom:0}}
+.hero-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.4px);background-size:16px 16px;-webkit-mask-image:radial-gradient(640px 420px at 78% 10%,#000,transparent 70%);mask-image:radial-gradient(640px 420px at 78% 10%,#000,transparent 70%);z-index:0}
+
+/* ---------- sticky category rail ---------- */
+.tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding-block:11px}
+.tabs{max-width:1180px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.tabs::-webkit-scrollbar{display:none}
+.tab{scroll-snap-align:start;flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:13.5px;padding:9px 15px;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tab i{width:9px;height:9px;border-radius:3px;flex:none}
+.tab .n{color:var(--muted);font-weight:800;font-size:11.5px;font-family:var(--font-d)}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab[aria-selected="true"] .n{color:#CBD3EE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{background:var(--surface);border-color:var(--accent)}}
+:root[data-theme="dark"] .tab[aria-selected="true"]{background:var(--surface);border-color:var(--accent)}
+
+/* ---------- grid ---------- */
+main{max-width:1180px;margin:0 auto;padding-block:28px 60px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sec-head .chip{width:10px;height:10px;border-radius:3px;flex:none}
+.sec-head h2{font-size:21px;font-weight:800}
+.sec-head .muted{color:var(--muted);font-size:13px;font-family:var(--font-d)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+@media(min-width:920px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-top-width:3px;border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease;position:relative;padding:0;text-align:inherit;font:inherit;color:inherit}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 30px -16px rgba(10,20,60,.3)}
+.card img{display:block;width:100%;aspect-ratio:910/1287;object-fit:cover;object-position:top;background:var(--line)}
+.card .zoom{position:absolute;inset-inline-end:8px;top:8px;width:28px;height:28px;border-radius:9px;background:rgba(11,20,66,.55);color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.card .zoom svg{width:14px;height:14px}
+section[hidden]{display:none}
+
+/* ---------- lightbox ---------- */
+.lb{position:fixed;inset:0;background:rgba(5,8,22,.94);z-index:50;display:flex;flex-direction:column}
+.lb[hidden]{display:none}
+.lb-top{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-left,0px)) 10px max(16px,env(safe-area-inset-right,0px))}
+.lb-top .cnt{color:#C7D7F8;font-family:var(--font-d);font-size:12.5px;font-variant-numeric:tabular-nums}
+.lb-x{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lb-x svg{width:16px;height:16px}
+.lb-body{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 8px}
+.lb-body img{max-height:100%;max-width:100%;object-fit:contain;border-radius:10px}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lb-nav svg{width:17px;height:17px}
+.lb-prev{inset-inline-start:6px}
+.lb-next{inset-inline-end:6px}
+@media(min-width:720px){.lb-prev{inset-inline-start:20px}.lb-next{inset-inline-end:20px}}
+
+/* ---------- sticky bottom whatsapp bar ---------- */
+.foot{position:sticky;bottom:0;background:var(--ink);padding-block:13px;padding-bottom:calc(13px + env(safe-area-inset-bottom,0px));z-index:20}
+.foot-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.foot a{color:#fff;font-family:var(--font-d);font-weight:700;font-size:16px;letter-spacing:.3px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;direction:ltr}
+.foot .cp{background:rgba(255,255,255,.14);border:none;color:#fff;border-radius:9px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.foot .cp svg{width:13px;height:13px}
+.foot .lbl{color:#A9B7DE;font-size:13.5px}
+</style>
+
+<body>
+<div class="hero">
+  <div class="hero-dots"></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <div class="brandmark">
+        <svg width="32" height="32" viewBox="0 0 48 48" fill="none"><path d="M24 4 7 18v3h3v20h28V21h3v-3L24 4Z" fill="#fff"/><path d="M19 24c0-2.8 2.2-5 5-5s5 2.2 5 5v8h4l-6 7-6-7h4v-8Z" fill="#10257A"/><circle cx="35" cy="10" r="1.6" fill="#FFC700"/><circle cx="39" cy="14" r="1" fill="#FFC700"/></svg>
+        <div><b>SPECIAL HOME</b><span>ELECTRICAL APPLIANCES &amp; HOME ESSENTIALS</span></div>
+      </div>
+      <div class="eyebrow"><i></i> أكثر من 59 منتج في 3 أقسام</div>
+      <h1>أجهزة بيتك، <em>كلها هنا</em></h1>
+      <p>كهربائية، مكانس، بخار وتنظيف — بالاسم والكود والمواصفات زي ما هي في الكتالوج. اختاروا القسم، وابعتولنا اسم أو كود المنتج على واتساب وهنأكد السعر والتوفر.</p>
+      <div class="feat-strip">
+        <div class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><div><b>معاينة</b><span>عند الاستلام</span></div></div>
+        <div class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7 12 2 3 7v10l9 5 9-5V7Z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg><div><b>14 يوم</b><span>استبدال واسترجاع</span></div></div>
+        <div class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><div><b>48 ساعة</b><span>شحن سريع</span></div></div>
+        <div class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/></svg><div><b>ضمان</b><span>حتى 18 شهر</span></div></div>
+      </div>
+      <div class="hero-cta">
+        <a class="wabtn" href="https://wa.me/201507338496" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8 1-.1.2-.3.2-.6.1-.2-.1-1-.4-2-1.2-.7-.7-1.2-1.5-1.4-1.7-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.2-.5.1-.2 0-.4 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2-.1-.2-.3-.2-.5-.3Z"/></svg>
+          اسألونا على واتساب
+        </a>
+      </div>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <div class="tile t1"><img src="img/tile_cat05-07.png" alt=""></div>
+      <div class="tile t2"><img src="img/tile_cat02-08.png" alt=""></div>
+      <div class="tile t3"><img src="img/tile_cat07-3.png" alt=""></div>
+    </div>
+  </div>
+</div>
+
+<div class="tabsbar">
+  <div class="wrap tabs" id="tabs" role="tablist"></div>
+</div>
+
+<main class="wrap">
+  <div id="sections"></div>
+</main>
+
+<div class="foot">
+  <div class="wrap foot-in">
+    <span class="lbl">ابعتولنا رسالة واحجزوا جهازكم</span>
+    <a href="https://wa.me/201507338496" target="_blank" rel="noopener">01507338496</a>
+    <button class="cp" id="cpBtn" aria-label="نسخ الرقم" title="نسخ الرقم"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+  </div>
+</div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="عرض المنتج">
+  <div class="lb-top">
+    <button class="lb-x" id="lbClose" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <span class="cnt" id="lbCnt"></span>
+  </div>
+  <div class="lb-body">
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <img id="lbImg" src="" alt="">
+    <button class="lb-nav lb-next" id="lbNext" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</div>
+
+<script>
+/* three catalogs → three categories, each with its own accent color; filenames come straight from the three
+   PDFs' own pages (covers skipped) */
+function pad(n){return n<10?'0'+n:String(n)}
+const CATS=[
+  {id:'elec',t:'الأجهزة الكهربائية',c:'var(--c-elec)',files:Array.from({length:41},(_,i)=>'img/cat02-'+pad(i+2)+'.png')},
+  {id:'vac',t:'المكانس والأجهزة المنزلية',c:'var(--c-vac)',files:Array.from({length:12},(_,i)=>'img/cat05-'+pad(i+2)+'.png')},
+  {id:'steam',t:'أجهزة البخار والتنظيف',c:'var(--c-steam)',files:Array.from({length:6},(_,i)=>'img/cat07-'+(i+2)+'.png')}
+];
+let active=CATS[0].id;
+
+function $(s){return document.querySelector(s)}
+function renderTabs(){
+  $('#tabs').innerHTML=CATS.map(c=>'<button class="tab" role="tab" data-cat="'+c.id+'" aria-selected="'+(c.id===active)+'"><i style="background:'+c.c+'"></i>'+c.t+' <span class="n">'+c.files.length+'</span></button>').join('');
+}
+function renderSections(){
+  $('#sections').innerHTML=CATS.map(c=>
+    '<section data-cat="'+c.id+'" '+(c.id===active?'':'hidden')+'>'+
+      '<div class="sec-head"><span class="chip" style="background:'+c.c+'"></span><h2>'+c.t+'</h2><span class="muted">'+c.files.length+' منتج</span></div>'+
+      '<div class="grid">'+c.files.map((f,i)=>
+        '<button class="card" style="border-top-color:'+c.c+'" data-cat="'+c.id+'" data-i="'+i+'" aria-label="عرض المنتج '+(i+1)+' من '+c.t+'">'+
+          '<img src="'+f+'" alt="'+c.t+' - منتج '+(i+1)+'" loading="lazy">'+
+          '<span class="zoom"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>'+
+        '</button>').join('')+
+      '</div></section>'
+  ).join('');
+}
+function setActive(id){active=id;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.cat===id));
+  document.querySelectorAll('section[data-cat]').forEach(s=>s.hidden=s.dataset.cat!==id)}
+
+renderTabs();renderSections();
+
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('.tab');if(tab){setActive(tab.dataset.cat);window.scrollTo({top:0,behavior:'smooth'});return}
+  const card=e.target.closest('.card');if(card){openLb(card.dataset.cat,+card.dataset.i);return}
+  if(e.target.closest('#lbClose')){closeLb();return}
+  if(e.target.closest('#lbPrev')){stepLb(-1);return}
+  if(e.target.closest('#lbNext')){stepLb(1);return}
+  if(e.target===$('#lb')){closeLb();return}
+  if(e.target.closest('#cpBtn')){copyPhone();return}
+});
+
+/* ---------- lightbox ---------- */
+let lbCat=null,lbI=0;
+function openLb(cat,i){lbCat=CATS.find(c=>c.id===cat);lbI=i;showLb();$('#lb').hidden=false;document.body.style.overflow='hidden'}
+function closeLb(){$('#lb').hidden=true;document.body.style.overflow=''}
+function stepLb(d){lbI=(lbI+d+lbCat.files.length)%lbCat.files.length;showLb()}
+function showLb(){$('#lbImg').src=lbCat.files[lbI];$('#lbImg').alt=lbCat.t+' - منتج '+(lbI+1);$('#lbCnt').textContent=(lbI+1)+' / '+lbCat.files.length}
+document.addEventListener('keydown',e=>{if($('#lb').hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowRight')stepLb(1);if(e.key==='ArrowLeft')stepLb(-1)});
+let tx=0;
+$('#lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('#lb').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)stepLb(dx>0?-1:1)},{passive:true});
+
+/* ---------- copy phone ---------- */
+async function copyPhone(){const n='01507338496';try{await navigator.clipboard.writeText(n);flashCp('تم النسخ')}catch(e){flashCp('201507338496+')}}
+function flashCp(msg){const l=$('.lbl');const old=l.textContent;l.textContent=msg;setTimeout(()=>l.textContent=old,1600)}
+</script>
+</body>
