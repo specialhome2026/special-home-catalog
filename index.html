@@ -51,7 +51,7 @@ button{font:inherit}
 @media(min-width:880px){.hero-in{grid-template-columns:1.05fr .95fr;align-items:center;gap:8px}}
 .hero-copy{padding-block:18px 36px;position:relative;z-index:2}
 .brandmark{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:28px}
-.brandmark svg{flex:none}
+.brandmark svg,.brandmark img{flex:none}
 .brandmark b{font-family:var(--font-d);font-weight:800;font-size:18px;letter-spacing:.4px}
 .brandmark span{font-family:var(--font-d);font-size:9.5px;letter-spacing:1.6px;color:#BFD4FF;display:block;margin-top:2px}
 .eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(255,199,0,.14);border:1px solid rgba(255,199,0,.4);color:var(--accent);font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:999px;margin-bottom:16px}
@@ -96,9 +96,9 @@ button{font:inherit}
 .collage .t3{width:38%;aspect-ratio:1;bottom:2%;right:18%;--rot:-2deg;transform:rotate(-2deg);z-index:1}
 .collage .tile img{display:block;width:100%;height:100%;object-fit:cover}
 @media(max-width:879px){.collage{margin-top:4px}.collage .t1{width:48%;top:2%}.collage .t2{width:38%;top:30%}.collage .t3{width:34%;bottom:0}}
-.hero-dots{position:absolute;inset:0;z-index:0;opacity:.14;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M20 8 9 18v3h2v14h18V21h2v-3L20 8Z' fill='none' stroke='white' stroke-width='1.1'/%3E%3C/svg%3E");
-  background-size:64px 64px;-webkit-mask-image:radial-gradient(640px 460px at 80% 8%,#000,transparent 72%);mask-image:radial-gradient(640px 460px at 80% 8%,#000,transparent 72%)}
+.hero-dots{position:absolute;inset:0;z-index:0;
+  background:radial-gradient(760px 520px at 86% -6%,rgba(255,255,255,.12),transparent 60%),
+    radial-gradient(520px 420px at 6% 104%,rgba(255,255,255,.08),transparent 62%)}
 
 /* ---------- sticky category rail ---------- */
 .tabsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding-block:11px}
@@ -178,7 +178,7 @@ section[data-cat]{animation:secIn .42s var(--ease) both}
   <div class="wrap hero-in">
     <div class="hero-copy">
       <div class="brandmark rv" style="transition-delay:.02s">
-        <svg width="32" height="32" viewBox="0 0 48 48" fill="none"><path d="M24 4 7 18v3h3v20h28V21h3v-3L24 4Z" fill="#fff"/><path d="M19 24c0-2.8 2.2-5 5-5s5 2.2 5 5v8h4l-6 7-6-7h4v-8Z" fill="#10257A"/><circle cx="35" cy="10" r="1.6" fill="#FFC700"/><circle cx="39" cy="14" r="1" fill="#FFC700"/></svg>
+        <img src="img/logo_icon.png" width="40" height="23" alt="Special Home">
         <div><b>SPECIAL HOME</b><span>ELECTRICAL APPLIANCES &amp; HOME ESSENTIALS</span></div>
       </div>
       <div class="eyebrow rv" style="transition-delay:.1s"><i></i> أكثر من 59 منتج في 3 أقسام</div>
