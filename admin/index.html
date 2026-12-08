@@ -232,12 +232,21 @@ async function loadDataSha(){
   if(!getTok())return null;
   try{const meta=await ghGet(DATA_PATH);return meta.sha}catch(e){return null}
 }
+/* a save can lose a race against another tab or a double click — retry once against the
+   freshest sha before giving up, since the usual cause is just timing, not a real conflict */
 async function saveData(message){
   if(!getTok()){toast('وصّلي مفتاح جيت هاب الأول');return false}
-  const sha=await loadDataSha();
-  const json=JSON.stringify(DATA,null,2);
-  await ghPut(DATA_PATH,utf8ToB64(json),sha,message);
-  return true
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const sha=await loadDataSha();
+      const json=JSON.stringify(DATA,null,2);
+      await ghPut(DATA_PATH,utf8ToB64(json),sha,message);
+      return true
+    }catch(err){
+      if(attempt===0&&(err.status===409||err.status===422))continue;
+      throw err
+    }
+  }
 }
 
 /* ---------- image handling ---------- */
@@ -255,11 +264,14 @@ async function fileToPngBase64(file){
   return dataUrl.split(',')[1]
 }
 
-/* ---------- actions ---------- */
+/* ---------- actions ----------
+   BUSY blocks a second replace/delete/add from starting while one is still in flight — two
+   writes racing each other is exactly what produces the "does not match <sha>" conflict (the owner, 2026-12-08) */
+let BUSY=false;
 let pendingTarget=null; // {mode:'replace'|'add', catId, index}
 $('#fileInput').addEventListener('change',async e=>{
   const file=e.target.files[0];e.target.value='';
-  if(!file||!pendingTarget)return;
+  if(!file||!pendingTarget){BUSY=false;return}
   const t=pendingTarget;pendingTarget=null;
   const cat=DATA.categories.find(c=>c.id===t.catId);
   setCardBusy(t,'جارِ الرفع…');
@@ -277,33 +289,42 @@ $('#fileInput').addEventListener('change',async e=>{
       await saveData('إضافة منتج جديد في '+cat.t);
       toast('تم إضافة المنتج، هيظهر على الموقع خلال دقيقة');
     }
-    render();
-  }catch(err){toast('حصل خطأ: '+err.message,4000);render()}
+  }catch(err){toast('حصل خطأ: '+err.message,4000)}
+  finally{BUSY=false;render()}
 });
+$('#fileInput').addEventListener('cancel',()=>{BUSY=false;pendingTarget=null});
 
 function setCardBusy(t,msg){
   const el=document.querySelector('[data-cat="'+t.catId+'"][data-i="'+t.index+'"] .status');
   if(el){el.hidden=false;el.innerHTML='<span class="spinner"></span>'+msg}
 }
 
+/* a browser that doesn't fire the file input's 'cancel' event would otherwise leave BUSY
+   stuck forever if the picker is closed with nothing chosen — this catches that on refocus */
+function armCancelFallback(){
+  const onFocus=()=>{setTimeout(()=>{if(pendingTarget){pendingTarget=null;BUSY=false}},400)};
+  window.addEventListener('focus',onFocus,{once:true});
+}
 function askReplace(catId,index){
   pendingTarget={mode:'replace',catId,index};
+  armCancelFallback();
   $('#fileInput').click();
 }
 function askAdd(catId){
   pendingTarget={mode:'add',catId,index:-1};
+  armCancelFallback();
   $('#fileInput').click();
 }
 async function doDelete(catId,index){
   const cat=DATA.categories.find(c=>c.id===catId);
   const path=cat.files[index];
-  if(!confirm('تحذف المنتج ده من الموقع؟ (الصورة نفسها هتفضل موجودة على جيت هاب بس هتختفي من الموقع)'))return;
+  if(!confirm('تحذف المنتج ده من الموقع؟ (الصورة نفسها هتفضل موجودة على جيت هاب بس هتختفي من الموقع)')){BUSY=false;return}
   cat.files.splice(index,1);
   try{
     await saveData('حذف منتج من '+cat.t);
     toast('تم الحذف، هيختفي من الموقع خلال دقيقة');
-    render();
-  }catch(err){toast('حصل خطأ: '+err.message,4000);cat.files.splice(index,0,path);render()}
+  }catch(err){toast('حصل خطأ: '+err.message,4000);cat.files.splice(index,0,path)}
+  finally{BUSY=false;render()}
 }
 
 /* ---------- render: tabs + one active category, same as the public catalog ---------- */
@@ -344,6 +365,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,catId=b.dataset.cat,i=+b.dataset.i;
   if(!getTok()){toast('وصّلي مفتاح جيت هاب الأول (فوق)');return}
+  if(BUSY){toast('استنّي التعديل اللي قبل ده يخلص الأول');return}
+  BUSY=true;
   if(act==='replace')askReplace(catId,i);
   if(act==='delete')doDelete(catId,i);
   if(act==='add')askAdd(catId);
