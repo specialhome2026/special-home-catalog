@@ -101,7 +101,7 @@ input{font:inherit}
 <div class="gate" id="gate">
   <div class="gate-box">
     <h1>لوحة إدارة الكتالوج</h1>
-    <p>ادخلي كلمة المرور للمتابعة</p>
+    <p>ادخل كلمة المرور للمتابعة</p>
     <input type="password" id="gatePw" placeholder="كلمة المرور" autocomplete="off">
     <button id="gateBtn">دخول</button>
     <div class="gate-err" id="gateErr"></div>
@@ -119,7 +119,7 @@ input{font:inherit}
   <div class="wrap">
     <div class="card">
       <h3>الاتصال بجيت هاب</h3>
-      <p class="muted">محتاجين مفتاح وصول (Token) مرة واحدة عشان أي تعديل هنا يتحفظ فعلاً على الموقع. المفتاح بيتخزن في متصفحك انت بس، ومش بيتخزن في أي مكان تاني ومش بيظهر تاني بعد ما تحفظيه.</p>
+      <p class="muted">محتاجين مفتاح وصول (Token) مرة واحدة عشان أي تعديل هنا يتحفظ فعلاً على الموقع. المفتاح بيتخزن في متصفحك انت بس، ومش بيتخزن في أي مكان تاني ومش بيظهر تاني بعد ما تحفظه.</p>
       <div class="tok-row">
         <input type="password" id="tokIn" placeholder="الصق المفتاح هنا (ghp_...)" autocomplete="off">
         <button class="btn" id="tokSave">حفظ</button>
@@ -182,7 +182,7 @@ function refreshTokUI(){
 }
 $('#tokSave').addEventListener('click',()=>{
   const v=$('#tokIn').value.trim();
-  if(!v){toast('الصقي المفتاح الأول');return}
+  if(!v){toast('الصق المفتاح الأول');return}
   setTok(v);refreshTokUI();toast('تم الاتصال')
 });
 $('#tokClear').addEventListener('click',()=>{clearTok();refreshTokUI();toast('تم مسح الاتصال')});
@@ -211,10 +211,10 @@ async function ghPut(path,base64,sha,message){
 async function ghError(r){
   let msg='';try{msg=(await r.json()).message||''}catch(e){}
   let friendly;
-  if(r.status===401)friendly='المفتاح مرفوض — اتأكدي إنك لصقتيه صح، أو اعملي مفتاح جديد.';
-  else if(r.status===403)friendly='المفتاح مش معاه صلاحية الكتابة على هذا الريبو. اتأكدي وقت عمل المفتاح من: Repository access = specialhome2026/special-home-catalog بالظبط، وتحت Permissions → Contents = Read and write.';
+  if(r.status===401)friendly='المفتاح مرفوض — اتأكد إنك لصقته صح، أو اعمل مفتاح جديد.';
+  else if(r.status===403)friendly='المفتاح مش معاه صلاحية الكتابة على هذا الريبو. اتأكد وقت عمل المفتاح من: Repository access = specialhome2026/special-home-catalog بالظبط، وتحت Permissions → Contents = Read and write.';
   else if(r.status===404)friendly='الريبو أو الملف مش موجود بالمسار ده — ممكن يكون المفتاح متوصل بريبو تاني.';
-  else if(r.status===409||r.status===422)friendly='حد تاني (أو تبويب تاني) عدّل نفس الملف في نفس اللحظة. حدّثي الصفحة وجرّبي تاني.';
+  else if(r.status===409||r.status===422)friendly='حد تاني (أو تبويب تاني) عدّل نفس الملف في نفس اللحظة. حدّث الصفحة وجرّب تاني.';
   else friendly='حصل خطأ غير متوقع (كود '+r.status+').';
   const e=new Error(friendly+(msg?' — '+msg:''));e.status=r.status;return e;
 }
@@ -235,7 +235,7 @@ async function loadDataSha(){
 /* a save can lose a race against another tab or a double click — retry once against the
    freshest sha before giving up, since the usual cause is just timing, not a real conflict */
 async function saveData(message){
-  if(!getTok()){toast('وصّلي مفتاح جيت هاب الأول');return false}
+  if(!getTok()){toast('وصّل مفتاح جيت هاب الأول');return false}
   for(let attempt=0;attempt<2;attempt++){
     try{
       const sha=await loadDataSha();
@@ -364,7 +364,7 @@ document.addEventListener('click',e=>{
   if(tab){activeCat=tab.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'});return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,catId=b.dataset.cat,i=+b.dataset.i;
-  if(!getTok()){toast('وصّلي مفتاح جيت هاب الأول (فوق)');return}
+  if(!getTok()){toast('وصّل مفتاح جيت هاب الأول (فوق)');return}
   if(BUSY){toast('استنّي التعديل اللي قبل ده يخلص الأول');return}
   BUSY=true;
   if(act==='replace')askReplace(catId,i);
