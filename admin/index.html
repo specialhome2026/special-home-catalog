@@ -78,6 +78,7 @@ input{font:inherit}
 .cat-head .rename{background:transparent;border:none;color:var(--muted);width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
 .cat-head .rename:hover{background:var(--line);color:var(--ink)}
 .cat-head .rename svg{width:15px;height:15px}
+.cat-head [data-act="delcat"]:hover{background:var(--bad-soft);color:var(--bad)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
@@ -154,10 +155,21 @@ const ICONS={
   steam:'<path d="M9.5 2.3c.5.7.5 1.4-.2 2.1s-.7 1.4-.2 2.1"/><path d="M14.5 2.3c.5.7.5 1.4-.2 2.1s-.7 1.4-.2 2.1"/><path d="M12 8c3 3.6 5 6 5 8.5a5 5 0 1 1-10 0c0-2.5 2-4.9 5-8.5Z"/>',
   kit:'<circle cx="10" cy="13" r="6.3"/><path d="M15.2 9.2 21 5.3"/>',
   iron:'<path d="M4.5 17h12a2 2 0 0 0 1.9-1.4l1.3-4.1a1 1 0 0 0-1-1.3H9c-3 0-4.5 2.3-4.5 5v1.8Z"/><path d="M9.5 10.2V8.3a1.8 1.8 0 0 1 1.8-1.8h1a1.8 1.8 0 0 1 1.8 1.8v1.9"/>',
-  cool:'<path d="M9 3h6l-1 5H10L9 3Z"/><rect x="6.3" y="8" width="11.4" height="12.5" rx="2"/><circle cx="9.3" cy="14" r="1"/>'
+  cool:'<path d="M9 3h6l-1 5H10L9 3Z"/><rect x="6.3" y="8" width="11.4" height="12.5" rx="2"/><circle cx="9.3" cy="14" r="1"/>',
+  /* a plain tag/label mark for any category added later with no icon of its own */
+  tag:'<path d="M3 11 11 3h7a2 2 0 0 1 2 2v7l-8 8a2 2 0 0 1-2.8 0l-6.2-6.2a2 2 0 0 1 0-2.8Z"/><circle cx="14.5" cy="9.5" r="1.3" fill="currentColor" stroke="none"/>'
 };
 function icon(id,color,bg){const st=(color?'color:'+color+';':'')+(bg?'background:'+bg+';':'');
-  return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+(ICONS[id]||'')+'</svg>'}
+  return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+(ICONS[id]||ICONS.tag)+'</svg>'}
+/* an existing category's "color" is a named token (elec/vac/…) resolved via the CSS vars above;
+   a category added here instead stores a plain hex so it needs no new CSS of its own */
+function catColor(cat){return cat.color&&cat.color[0]==='#'?cat.color:'var(--c-'+cat.color+')'}
+function catSoft(cat){return cat.color&&cat.color[0]==='#'?cat.color+'22':'var(--c-'+cat.color+'-soft)'}
+const NEW_CAT_PALETTE=['#2457C5','#0E8F72','#C2660B','#A3238E','#1C8C8C','#6B4FBB','#B23A5C','#3E7D2C'];
+function nextPaletteColor(){
+  const used=new Set(DATA.categories.map(c=>c.color));
+  return NEW_CAT_PALETTE.find(c=>!used.has(c))||NEW_CAT_PALETTE[DATA.categories.length%NEW_CAT_PALETTE.length];
+}
 
 /* ---------- gate ---------- */
 function $(s){return document.querySelector(s)}
@@ -353,14 +365,43 @@ async function doMove(fromId,index,toId){
   }catch(err){toast('حصل خطأ: '+err.message,4000);to.files.pop();from.files.splice(index,0,path)}
   finally{BUSY=false;render()}
 }
+async function doAddCategory(){
+  const name=prompt('اسم القسم الجديد:');
+  if(name==null){BUSY=false;return}
+  const trimmed=name.trim();
+  if(!trimmed){toast('اكتب اسمًا للقسم');BUSY=false;return}
+  const newCat={id:'cat'+Date.now().toString(36),t:trimmed,color:nextPaletteColor(),files:[]};
+  DATA.categories.push(newCat);
+  try{
+    await saveData('إضافة قسم جديد: '+trimmed);
+    toast('تم إضافة القسم، هيظهر على الموقع خلال دقيقة');
+    activeCat=newCat.id;
+  }catch(err){toast('حصل خطأ: '+err.message,4000);DATA.categories.pop()}
+  finally{BUSY=false;render()}
+}
+async function doDeleteCategory(catId){
+  const cat=DATA.categories.find(c=>c.id===catId);
+  if(DATA.categories.length<=1){toast('لازم يفضل قسم واحد على الأقل');BUSY=false;return}
+  const warn=cat.files.length?' وكل منتجاته ('+cat.files.length+' منتج) هيختفوا من الموقع معاه (الصور نفسها هتفضل موجودة على جيت هاب)':'';
+  if(!confirm('تحذف قسم «'+cat.t+'»'+warn+'؟')){BUSY=false;return}
+  const idx=DATA.categories.indexOf(cat);
+  DATA.categories.splice(idx,1);
+  try{
+    await saveData('حذف قسم: '+cat.t);
+    toast('تم حذف القسم');
+    if(activeCat===catId)activeCat=DATA.categories[0].id;
+  }catch(err){toast('حصل خطأ: '+err.message,4000);DATA.categories.splice(idx,0,cat)}
+  finally{BUSY=false;render()}
+}
 
 /* ---------- render: tabs + one active category, same as the public catalog ---------- */
 let activeCat=null;
 function renderTabs(){
   $('#tabs').innerHTML=DATA.categories.map(cat=>
     '<button class="tab" role="tab" data-tab="'+cat.id+'" aria-selected="'+(cat.id===activeCat)+'">'+
-      icon(cat.id,cat.id===activeCat?'currentColor':'var(--c-'+cat.color+')')+cat.t+' <span class="n">'+cat.files.length+'</span></button>'
-  ).join('');
+      icon(cat.id,cat.id===activeCat?'currentColor':catColor(cat))+cat.t+' <span class="n">'+cat.files.length+'</span></button>'
+  ).join('')+
+  '<button class="tab" data-act="addcat" aria-label="إضافة قسم جديد" title="إضافة قسم جديد">+ قسم جديد</button>';
 }
 function moveOptionsHTML(cat){
   return'<option value="" disabled selected>نقل إلى…</option>'+
@@ -370,8 +411,9 @@ function renderCat(){
   const cat=DATA.categories.find(c=>c.id===activeCat);
   if(!cat){$('#catsWrap').innerHTML='';return}
   $('#catsWrap').innerHTML=
-    '<div class="cat-head">'+icon(cat.id,'var(--c-'+cat.color+')','var(--c-'+cat.color+'-soft)')+'<h2>'+cat.t+'</h2><span class="n">'+cat.files.length+' منتج</span>'+
+    '<div class="cat-head">'+icon(cat.id,catColor(cat),catSoft(cat))+'<h2>'+cat.t+'</h2><span class="n">'+cat.files.length+' منتج</span>'+
       '<button class="rename" data-act="rename" data-cat="'+cat.id+'" aria-label="تعديل اسم القسم" title="تعديل اسم القسم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>'+
+      '<button class="rename" data-act="delcat" data-cat="'+cat.id+'" aria-label="حذف القسم" title="حذف القسم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>'+
     '</div>'+
     '<div class="grid">'+
       cat.files.map((f,i)=>
@@ -394,7 +436,7 @@ function render(){
   renderTabs();renderCat();
 }
 document.addEventListener('click',e=>{
-  const tab=e.target.closest('.tab');
+  const tab=e.target.closest('.tab[data-tab]');
   if(tab){activeCat=tab.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'});return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,catId=b.dataset.cat,i=+b.dataset.i;
@@ -405,6 +447,8 @@ document.addEventListener('click',e=>{
   if(act==='delete')doDelete(catId,i);
   if(act==='add')askAdd(catId);
   if(act==='rename')doRename(catId);
+  if(act==='addcat')doAddCategory();
+  if(act==='delcat')doDeleteCategory(catId);
 });
 document.addEventListener('change',e=>{
   const sel=e.target.closest('[data-act="move"]');if(!sel)return;

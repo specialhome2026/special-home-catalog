@@ -1,8 +1,4 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
 <title>كتالوج سبيشال هوم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,7 +175,6 @@ section[data-cat]{animation:secIn .42s var(--ease) both}
 .foot .lbl{color:#D7E2FA;font-size:13.5px}
 </style>
 
-</head>
 <body>
 <div class="hero">
   <div class="hero-dots"></div>
@@ -252,12 +247,16 @@ const ICONS={
   steam:'<path d="M9.5 2.3c.5.7.5 1.4-.2 2.1s-.7 1.4-.2 2.1"/><path d="M14.5 2.3c.5.7.5 1.4-.2 2.1s-.7 1.4-.2 2.1"/><path d="M12 8c3 3.6 5 6 5 8.5a5 5 0 1 1-10 0c0-2.5 2-4.9 5-8.5Z"/>',
   kit:'<circle cx="10" cy="13" r="6.3"/><path d="M15.2 9.2 21 5.3"/>',
   iron:'<path d="M4.5 17h12a2 2 0 0 0 1.9-1.4l1.3-4.1a1 1 0 0 0-1-1.3H9c-3 0-4.5 2.3-4.5 5v1.8Z"/><path d="M9.5 10.2V8.3a1.8 1.8 0 0 1 1.8-1.8h1a1.8 1.8 0 0 1 1.8 1.8v1.9"/>',
-  cool:'<path d="M9 3h6l-1 5H10L9 3Z"/><rect x="6.3" y="8" width="11.4" height="12.5" rx="2"/><circle cx="9.3" cy="14" r="1"/>'
+  cool:'<path d="M9 3h6l-1 5H10L9 3Z"/><rect x="6.3" y="8" width="11.4" height="12.5" rx="2"/><circle cx="9.3" cy="14" r="1"/>',
+  /* a plain tag/label mark for any category added later with no icon of its own */
+  tag:'<path d="M3 11 11 3h7a2 2 0 0 1 2 2v7l-8 8a2 2 0 0 1-2.8 0l-6.2-6.2a2 2 0 0 1 0-2.8Z"/><circle cx="14.5" cy="9.5" r="1.3" fill="currentColor" stroke="none"/>'
 };
 function icon(id,color,bg){const st=(color?'color:'+color+';':'')+(bg?'background:'+bg+';':'');
-  return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+ICONS[id]+'</svg>'}
+  return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+(ICONS[id]||ICONS.tag)+'</svg>'}
 /* the catalog's products live in data/products.json so the admin page can add, remove or
-   replace a product by editing that one file — this page just renders whatever it holds */
+   replace a product by editing that one file — this page just renders whatever it holds.
+   an existing category's color is a named token (elec/vac/…) resolved via the CSS vars; a
+   category added from the admin page instead stores a plain hex, needing no new CSS of its own */
 let CATS=[];
 let active=null;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -265,7 +264,10 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function loadCats(){
   const res=await fetch('data/products.json?v='+Date.now());
   const data=await res.json();
-  CATS=data.categories.map(c=>({id:c.id,t:c.t,c:'var(--c-'+c.color+')',soft:'var(--c-'+c.color+'-soft)',files:c.files}));
+  CATS=data.categories.map(c=>({id:c.id,t:c.t,
+    c:c.color&&c.color[0]==='#'?c.color:'var(--c-'+c.color+')',
+    soft:c.color&&c.color[0]==='#'?c.color+'22':'var(--c-'+c.color+'-soft)',
+    files:c.files}));
   active=CATS[0].id;
 }
 
@@ -335,5 +337,3 @@ async function copyPhone(){const n='01507338496';try{await navigator.clipboard.w
 function flashCp(msg){const l=$('.lbl');const old=l.textContent;l.textContent=msg;setTimeout(()=>l.textContent=old,1600)}
 </script>
 </body>
-
-</html>
