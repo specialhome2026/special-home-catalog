@@ -12,11 +12,15 @@
 :root{
   --bg:#F3F5FA; --surface:#FFFFFF; --ink:#0B1442; --muted:#5B6584; --line:#E1E7F3;
   --brand:#10257A; --accent:#FFC700; --ok:#1C7348; --ok-soft:#E3F5EC; --bad:#B0281F; --bad-soft:#FBEAE8; --warn:#9A5800; --warn-soft:#FFF3C2;
+  --c-elec:#1455C4; --c-vac:#0E8F72; --c-steam:#C2660B; --c-kit:#A3238E; --c-iron:#C0392B; --c-cool:#0F8A8A;
+  --c-elec-soft:#E8EFFC; --c-vac-soft:#E3F5EF; --c-steam-soft:#FBEEE0; --c-kit-soft:#F6E7F3; --c-iron-soft:#FBEAE8; --c-cool-soft:#E2F4F4;
   --font-ar:"Cairo","Segoe UI",Tahoma,Arial,sans-serif; --font-d:"Sora","Segoe UI",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#0A1026; --surface:#121A3A; --ink:#EEF1FB; --muted:#9BA6CC; --line:#223058;
   --ok-soft:#113524; --bad-soft:#3A1E1B; --warn-soft:#3A2E0E; color-scheme:dark;
+  --c-elec:#5B8CF0; --c-vac:#39C79E; --c-steam:#F0A24E; --c-kit:#E07BCB; --c-iron:#F0766A; --c-cool:#3FC6C6;
+  --c-elec-soft:#1B2A52; --c-vac-soft:#143B36; --c-steam-soft:#3A2A16; --c-kit-soft:#3A2035; --c-iron-soft:#3A1E1B; --c-cool-soft:#123838;
 }}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ar);direction:rtl;-webkit-font-smoothing:antialiased;padding-bottom:40px}
@@ -55,8 +59,20 @@ input{font:inherit}
 .badge.ok{background:var(--ok-soft);color:var(--ok)}
 .badge.bad{background:var(--bad-soft);color:var(--bad)}
 
+/* ---------- category tabs (same look as the public catalog) ---------- */
+.tabsbar{position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--line);padding-block:11px;margin-top:18px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:13.5px;padding:9px 15px;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tab .ic{width:17px;height:17px;flex:none}
+.tab .n{color:var(--muted);font-weight:800;font-size:11.5px;font-family:var(--font-d)}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab[aria-selected="true"] .n{color:#CBD3EE}
+@media (prefers-color-scheme:dark){.tab[aria-selected="true"]{background:var(--surface);border-color:var(--accent);color:var(--ink)}}
+
 /* ---------- categories & grid ---------- */
-.cat-head{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.cat-head{display:flex;align-items:center;gap:10px;margin:20px 0 12px}
+.cat-head .ic{width:34px;height:34px;flex:none;padding:7px;border-radius:10px}
 .cat-head h2{font-size:17px;font-weight:800}
 .cat-head .n{color:var(--muted);font-size:12.5px;font-family:var(--font-d)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -72,8 +88,10 @@ input{font:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 .add-card{border:1.5px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;min-height:160px;background:transparent;color:var(--muted);font-size:13px;font-weight:700;flex-direction:column;gap:8px}
 
-/* ---------- toast ---------- */
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:90vw;text-align:center}
+/* ---------- toast ----------
+   fixed dark navy on purpose (not var(--ink), which flips to near-white in dark mode and would
+   leave white text unreadable on a white toast — the owner, 2026-12-08) */
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:#0B1442;color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:90vw;text-align:center;line-height:1.6}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 [hidden]{display:none!important}
 </style>
@@ -110,8 +128,9 @@ input{font:inherit}
       <div style="margin-top:10px"><span class="badge bad" id="tokBadge">غير متصل</span></div>
     </div>
 
-    <div id="catsWrap"></div>
   </div>
+  <div class="tabsbar"><div class="wrap tabs" id="tabs" role="tablist"></div></div>
+  <div class="wrap"><div id="catsWrap"></div></div>
 </div>
 
 <div id="toast"></div>
@@ -123,6 +142,18 @@ input{font:inherit}
 const OWNER='specialhome2026', REPO='special-home-catalog', BRANCH='main';
 const DATA_PATH='data/products.json';
 const PASSWORD='loay@W-2027';
+
+/* same icon set as the public catalog, so a category reads the same way here */
+const ICONS={
+  elec:'<path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-5 5 5 5 0 0 1-5-5V7Z"/><path d="M12 16v5"/>',
+  vac:'<circle cx="12" cy="13" r="7.2"/><circle cx="12" cy="13" r="2.4" fill="currentColor" stroke="none"/><path d="M12 4.7v2.1M19.3 13h-2.1M4.7 13h2.1"/>',
+  steam:'<path d="M9.5 2.3c.5.7.5 1.4-.2 2.1s-.7 1.4-.2 2.1"/><path d="M14.5 2.3c.5.7.5 1.4-.2 2.1s-.7 1.4-.2 2.1"/><path d="M12 8c3 3.6 5 6 5 8.5a5 5 0 1 1-10 0c0-2.5 2-4.9 5-8.5Z"/>',
+  kit:'<circle cx="10" cy="13" r="6.3"/><path d="M15.2 9.2 21 5.3"/>',
+  iron:'<path d="M4.5 17h12a2 2 0 0 0 1.9-1.4l1.3-4.1a1 1 0 0 0-1-1.3H9c-3 0-4.5 2.3-4.5 5v1.8Z"/><path d="M9.5 10.2V8.3a1.8 1.8 0 0 1 1.8-1.8h1a1.8 1.8 0 0 1 1.8 1.8v1.9"/>',
+  cool:'<path d="M9 3h6l-1 5H10L9 3Z"/><rect x="6.3" y="8" width="11.4" height="12.5" rx="2"/><circle cx="9.3" cy="14" r="1"/>'
+};
+function icon(id,color,bg){const st=(color?'color:'+color+';':'')+(bg?'background:'+bg+';':'');
+  return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+(ICONS[id]||'')+'</svg>'}
 
 /* ---------- gate ---------- */
 function $(s){return document.querySelector(s)}
@@ -162,7 +193,7 @@ async function ghGet(path){
   const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+path+'?ref='+BRANCH,{
     headers:{Authorization:'Bearer '+getTok(),Accept:'application/vnd.github+json'}
   });
-  if(!r.ok)throw new Error('GET '+path+' → '+r.status);
+  if(!r.ok)throw await ghError(r);
   return r.json();
 }
 async function ghPut(path,base64,sha,message){
@@ -173,10 +204,20 @@ async function ghPut(path,base64,sha,message){
     headers:{Authorization:'Bearer '+getTok(),Accept:'application/vnd.github+json','Content-Type':'application/json'},
     body:JSON.stringify(body)
   });
-  if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('PUT '+path+' → '+r.status+' '+t.slice(0,160))}
+  if(!r.ok)throw await ghError(r);
   return r.json();
 }
-function b64FromBinaryString(bs){return btoa(bs)}
+/* turns a failed GitHub response into one clear Arabic line instead of raw JSON */
+async function ghError(r){
+  let msg='';try{msg=(await r.json()).message||''}catch(e){}
+  let friendly;
+  if(r.status===401)friendly='المفتاح مرفوض — اتأكدي إنك لصقتيه صح، أو اعملي مفتاح جديد.';
+  else if(r.status===403)friendly='المفتاح مش معاه صلاحية الكتابة على هذا الريبو. اتأكدي وقت عمل المفتاح من: Repository access = specialhome2026/special-home-catalog بالظبط، وتحت Permissions → Contents = Read and write.';
+  else if(r.status===404)friendly='الريبو أو الملف مش موجود بالمسار ده — ممكن يكون المفتاح متوصل بريبو تاني.';
+  else if(r.status===409||r.status===422)friendly='حد تاني (أو تبويب تاني) عدّل نفس الملف في نفس اللحظة. حدّثي الصفحة وجرّبي تاني.';
+  else friendly='حصل خطأ غير متوقع (كود '+r.status+').';
+  const e=new Error(friendly+(msg?' — '+msg:''));e.status=r.status;return e;
+}
 function utf8ToB64(str){return btoa(unescape(encodeURIComponent(str)))}
 
 /* ---------- state ---------- */
@@ -265,11 +306,19 @@ async function doDelete(catId,index){
   }catch(err){toast('حصل خطأ: '+err.message,4000);cat.files.splice(index,0,path);render()}
 }
 
-/* ---------- render ---------- */
-function render(){
-  if(!DATA){return}
-  $('#catsWrap').innerHTML=DATA.categories.map(cat=>
-    '<div class="cat-head"><h2>'+cat.t+'</h2><span class="n">'+cat.files.length+' منتج</span></div>'+
+/* ---------- render: tabs + one active category, same as the public catalog ---------- */
+let activeCat=null;
+function renderTabs(){
+  $('#tabs').innerHTML=DATA.categories.map(cat=>
+    '<button class="tab" role="tab" data-tab="'+cat.id+'" aria-selected="'+(cat.id===activeCat)+'">'+
+      icon(cat.id,cat.id===activeCat?'currentColor':'var(--c-'+cat.color+')')+cat.t+' <span class="n">'+cat.files.length+'</span></button>'
+  ).join('');
+}
+function renderCat(){
+  const cat=DATA.categories.find(c=>c.id===activeCat);
+  if(!cat){$('#catsWrap').innerHTML='';return}
+  $('#catsWrap').innerHTML=
+    '<div class="cat-head">'+icon(cat.id,'var(--c-'+cat.color+')','var(--c-'+cat.color+'-soft)')+'<h2>'+cat.t+'</h2><span class="n">'+cat.files.length+' منتج</span></div>'+
     '<div class="grid">'+
       cat.files.map((f,i)=>
         '<div class="pcard">'+
@@ -282,16 +331,22 @@ function render(){
         '</div>'
       ).join('')+
       '<button class="add-card" data-act="add" data-cat="'+cat.id+'">+ <span>إضافة منتج</span></button>'+
-    '</div>'
-  ).join('');
+    '</div>';
+}
+function render(){
+  if(!DATA)return;
+  if(!activeCat)activeCat=DATA.categories[0].id;
+  renderTabs();renderCat();
 }
 document.addEventListener('click',e=>{
+  const tab=e.target.closest('.tab');
+  if(tab){activeCat=tab.dataset.tab;render();window.scrollTo({top:0,behavior:'smooth'});return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,catId=b.dataset.cat,i=+b.dataset.i;
-  if(!getTok()&&act!=='add'){toast('وصّلي مفتاح جيت هاب الأول (فوق)');return}
+  if(!getTok()){toast('وصّلي مفتاح جيت هاب الأول (فوق)');return}
   if(act==='replace')askReplace(catId,i);
   if(act==='delete')doDelete(catId,i);
-  if(act==='add'){if(!getTok()){toast('وصّلي مفتاح جيت هاب الأول (فوق)');return}askAdd(catId)}
+  if(act==='add')askAdd(catId);
 });
 
 async function boot(){
