@@ -16,8 +16,8 @@
   --bg:#F6F8FC; --surface:#FFFFFF; --ink:#0B1442; --muted:#5B6584; --line:#E1E7F3;
   --brand:#10257A; --brand-2:#0B6FD1; --accent:#FFC700; --accent-ink:#1A1300;
   --wa:#1FAE55;
-  --c-elec:#1455C4; --c-vac:#0E8F72; --c-steam:#C2660B; --c-kit:#A3238E;
-  --c-elec-soft:#E8EFFC; --c-vac-soft:#E3F5EF; --c-steam-soft:#FBEEE0; --c-kit-soft:#F6E7F3;
+  --c-elec:#1455C4; --c-vac:#0E8F72; --c-steam:#C2660B; --c-kit:#A3238E; --c-iron:#C0392B; --c-cool:#0F8A8A;
+  --c-elec-soft:#E8EFFC; --c-vac-soft:#E3F5EF; --c-steam-soft:#FBEEE0; --c-kit-soft:#F6E7F3; --c-iron-soft:#FBEAE8; --c-cool-soft:#E2F4F4;
   --font-ar:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
   --font-d:"Sora","Segoe UI",Arial,sans-serif;
   --r:20px; --ease:cubic-bezier(.22,.8,.3,1);
@@ -25,14 +25,14 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#070B1E; --surface:#111936; --ink:#EEF1FB; --muted:#9BA6CC; --line:#223058;
   --brand:#2B4FD6; --brand-2:#1E8FEA; --accent:#FFC700; --accent-ink:#1A1300; color-scheme:dark;
-  --c-elec:#5B8CF0; --c-vac:#39C79E; --c-steam:#F0A24E; --c-kit:#E07BCB;
-  --c-elec-soft:#1B2A52; --c-vac-soft:#143B36; --c-steam-soft:#3A2A16; --c-kit-soft:#3A2035;
+  --c-elec:#5B8CF0; --c-vac:#39C79E; --c-steam:#F0A24E; --c-kit:#E07BCB; --c-iron:#F0766A; --c-cool:#3FC6C6;
+  --c-elec-soft:#1B2A52; --c-vac-soft:#143B36; --c-steam-soft:#3A2A16; --c-kit-soft:#3A2035; --c-iron-soft:#3A1E1B; --c-cool-soft:#123838;
 }}
 :root[data-theme="dark"]{
   --bg:#070B1E; --surface:#111936; --ink:#EEF1FB; --muted:#9BA6CC; --line:#223058;
   --brand:#2B4FD6; --brand-2:#1E8FEA; --accent:#FFC700; --accent-ink:#1A1300; color-scheme:dark;
-  --c-elec:#5B8CF0; --c-vac:#39C79E; --c-steam:#F0A24E; --c-kit:#E07BCB;
-  --c-elec-soft:#1B2A52; --c-vac-soft:#143B36; --c-steam-soft:#3A2A16; --c-kit-soft:#3A2035;
+  --c-elec:#5B8CF0; --c-vac:#39C79E; --c-steam:#F0A24E; --c-kit:#E07BCB; --c-iron:#F0766A; --c-cool:#3FC6C6;
+  --c-elec-soft:#1B2A52; --c-vac-soft:#143B36; --c-steam-soft:#3A2A16; --c-kit-soft:#3A2035; --c-iron-soft:#3A1E1B; --c-cool-soft:#123838;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ar);direction:rtl;-webkit-font-smoothing:antialiased}
@@ -189,9 +189,9 @@ section[data-cat]{animation:secIn .42s var(--ease) both}
         <img src="img/logo_icon.png" width="40" height="23" alt="Special Home">
         <div><b>SPECIAL HOME</b><span>ELECTRICAL APPLIANCES &amp; HOME ESSENTIALS</span></div>
       </div>
-      <div class="eyebrow rv" style="transition-delay:.1s"><i></i> أكثر من 96 منتج في 4 أقسام</div>
+      <div class="eyebrow rv" style="transition-delay:.1s"><i></i> أكثر من 116 منتج في 6 أقسام</div>
       <h1 class="rv" style="transition-delay:.18s">أجهزة بيتك، <em>كلها هنا</em></h1>
-      <p class="rv" style="transition-delay:.26s">كهربائية، مكانس، أدوات مطبخ، بخار وتنظيف — بالاسم والكود والمواصفات زي ما هي في الكتالوج. اختاروا القسم، وابعتولنا اسم أو كود المنتج على واتساب وهنأكد السعر والتوفر.</p>
+      <p class="rv" style="transition-delay:.26s">كهربائية، مكانس، أدوات مطبخ، مكاوي، مبردات مياه، بخار وتنظيف — بالاسم والكود والمواصفات زي ما هي في الكتالوج. اختاروا القسم، وابعتولنا اسم أو كود المنتج على واتساب وهنأكد السعر والتوفر.</p>
       <div class="feat-strip rv" style="transition-delay:.34s">
         <div class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><div><b>معاينة</b><span>عند الاستلام</span></div></div>
         <div class="feat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7 12 2 3 7v10l9 5 9-5V7Z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg><div><b>14 يوم</b><span>استبدال واسترجاع</span></div></div>
@@ -251,7 +251,9 @@ const ICONS={
   elec:'<path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-5 5 5 5 0 0 1-5-5V7Z"/><path d="M12 16v5"/>',
   vac:'<circle cx="12" cy="13" r="7.2"/><circle cx="12" cy="13" r="2.4" fill="currentColor" stroke="none"/><path d="M12 4.7v2.1M19.3 13h-2.1M4.7 13h2.1"/>',
   steam:'<path d="M9.5 2.3c.5.7.5 1.4-.2 2.1s-.7 1.4-.2 2.1"/><path d="M14.5 2.3c.5.7.5 1.4-.2 2.1s-.7 1.4-.2 2.1"/><path d="M12 8c3 3.6 5 6 5 8.5a5 5 0 1 1-10 0c0-2.5 2-4.9 5-8.5Z"/>',
-  kit:'<circle cx="10" cy="13" r="6.3"/><path d="M15.2 9.2 21 5.3"/>'
+  kit:'<circle cx="10" cy="13" r="6.3"/><path d="M15.2 9.2 21 5.3"/>',
+  iron:'<path d="M4.5 17h12a2 2 0 0 0 1.9-1.4l1.3-4.1a1 1 0 0 0-1-1.3H9c-3 0-4.5 2.3-4.5 5v1.8Z"/><path d="M9.5 10.2V8.3a1.8 1.8 0 0 1 1.8-1.8h1a1.8 1.8 0 0 1 1.8 1.8v1.9"/>',
+  cool:'<path d="M9 3h6l-1 5H10L9 3Z"/><rect x="6.3" y="8" width="11.4" height="12.5" rx="2"/><circle cx="9.3" cy="14" r="1"/>'
 };
 function icon(id,color,bg){const st=(color?'color:'+color+';':'')+(bg?'background:'+bg+';':'');
   return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+ICONS[id]+'</svg>'}
@@ -259,6 +261,8 @@ const CATS=[
   {id:'elec',t:'الأجهزة الكهربائية',c:'var(--c-elec)',soft:'var(--c-elec-soft)',files:Array.from({length:41},(_,i)=>'img/cat02-'+pad(i+2)+'.png')},
   {id:'vac',t:'المكانس والأجهزة المنزلية',c:'var(--c-vac)',soft:'var(--c-vac-soft)',files:Array.from({length:12},(_,i)=>'img/cat05-'+pad(i+2)+'.png')},
   {id:'kit',t:'أدوات المطبخ والطهي',c:'var(--c-kit)',soft:'var(--c-kit-soft)',files:Array.from({length:37},(_,i)=>'img/cat04-'+pad(i+2)+'.png')},
+  {id:'iron',t:'المكاوي',c:'var(--c-iron)',soft:'var(--c-iron-soft)',files:Array.from({length:9},(_,i)=>'img/cat06-'+pad(i+2)+'.png')},
+  {id:'cool',t:'مبردات المياه',c:'var(--c-cool)',soft:'var(--c-cool-soft)',files:Array.from({length:11},(_,i)=>'img/cat08-'+pad(i+2)+'.png')},
   {id:'steam',t:'أجهزة البخار والتنظيف',c:'var(--c-steam)',soft:'var(--c-steam-soft)',files:Array.from({length:6},(_,i)=>'img/cat07-'+(i+2)+'.png')}
 ];
 let active=CATS[0].id;
