@@ -189,7 +189,7 @@ section[data-cat]{animation:secIn .42s var(--ease) both}
         <img src="img/logo_icon.png" width="40" height="23" alt="Special Home">
         <div><b>SPECIAL HOME</b><span>ELECTRICAL APPLIANCES &amp; HOME ESSENTIALS</span></div>
       </div>
-      <div class="eyebrow rv" style="transition-delay:.1s"><i></i> أكثر من 116 منتج في 6 أقسام</div>
+      <div class="eyebrow rv" style="transition-delay:.1s"><i></i> <span id="heroCount">يتم التحميل…</span></div>
       <h1 class="rv" style="transition-delay:.18s">أجهزة بيتك، <em>كلها هنا</em></h1>
       <p class="rv" style="transition-delay:.26s">كهربائية، مكانس، أدوات مطبخ، مكاوي، مبردات مياه، بخار وتنظيف — بالاسم والكود والمواصفات زي ما هي في الكتالوج. اختاروا القسم، وابعتولنا اسم أو كود المنتج على واتساب وهنأكد السعر والتوفر.</p>
       <div class="feat-strip rv" style="transition-delay:.34s">
@@ -244,7 +244,6 @@ section[data-cat]{animation:secIn .42s var(--ease) both}
 <script>
 /* three catalogs → three categories, each with its own accent color; filenames come straight from the three
    PDFs' own pages (covers skipped) */
-function pad(n){return n<10?'0'+n:String(n)}
 /* one line icon per category — a plug (كهربائية), a canister vacuum (مكانس), and a steam wisp (بخار) —
    so the section is read at a glance instead of by an abstract color dot */
 const ICONS={
@@ -257,16 +256,18 @@ const ICONS={
 };
 function icon(id,color,bg){const st=(color?'color:'+color+';':'')+(bg?'background:'+bg+';':'');
   return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(st?' style="'+st+'"':'')+'>'+ICONS[id]+'</svg>'}
-const CATS=[
-  {id:'elec',t:'الأجهزة الكهربائية',c:'var(--c-elec)',soft:'var(--c-elec-soft)',files:Array.from({length:41},(_,i)=>'img/cat02-'+pad(i+2)+'.png')},
-  {id:'vac',t:'المكانس والأجهزة المنزلية',c:'var(--c-vac)',soft:'var(--c-vac-soft)',files:Array.from({length:12},(_,i)=>'img/cat05-'+pad(i+2)+'.png')},
-  {id:'kit',t:'أدوات المطبخ والطهي',c:'var(--c-kit)',soft:'var(--c-kit-soft)',files:Array.from({length:37},(_,i)=>'img/cat04-'+pad(i+2)+'.png')},
-  {id:'iron',t:'المكاوي',c:'var(--c-iron)',soft:'var(--c-iron-soft)',files:Array.from({length:9},(_,i)=>'img/cat06-'+pad(i+2)+'.png')},
-  {id:'cool',t:'مبردات المياه',c:'var(--c-cool)',soft:'var(--c-cool-soft)',files:Array.from({length:11},(_,i)=>'img/cat08-'+pad(i+2)+'.png')},
-  {id:'steam',t:'أجهزة البخار والتنظيف',c:'var(--c-steam)',soft:'var(--c-steam-soft)',files:Array.from({length:6},(_,i)=>'img/cat07-'+(i+2)+'.png')}
-];
-let active=CATS[0].id;
+/* the catalog's products live in data/products.json so the admin page can add, remove or
+   replace a product by editing that one file — this page just renders whatever it holds */
+let CATS=[];
+let active=null;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+async function loadCats(){
+  const res=await fetch('data/products.json?v='+Date.now());
+  const data=await res.json();
+  CATS=data.categories.map(c=>({id:c.id,t:c.t,c:'var(--c-'+c.color+')',soft:'var(--c-'+c.color+'-soft)',files:c.files}));
+  active=CATS[0].id;
+}
 
 function $(s){return document.querySelector(s)}
 function renderTabs(){
@@ -298,7 +299,11 @@ function observeReveals(){
 function revealHero(){if(reduceMotion){document.querySelectorAll('.hero .rv').forEach(el=>el.classList.add('in'));return}
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.hero .rv').forEach(el=>el.classList.add('in'))))}
 
-renderTabs();renderSections();revealHero();
+loadCats().then(()=>{
+  const total=CATS.reduce((a,c)=>a+c.files.length,0);
+  $('#heroCount').textContent='أكثر من '+total+' منتج في '+CATS.length+' أقسام';
+  renderTabs();renderSections();revealHero()
+}).catch(()=>{$('#sections').innerHTML='<p class="muted">تعذّر تحميل المنتجات، حاولوا تحديث الصفحة.</p>'});
 
 document.addEventListener('click',e=>{
   const tab=e.target.closest('.tab');if(tab){setActive(tab.dataset.cat);window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});return}

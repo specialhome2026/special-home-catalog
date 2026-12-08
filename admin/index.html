@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>إدارة كتالوج سبيشال هوم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#F3F5FA; --surface:#FFFFFF; --ink:#0B1442; --muted:#5B6584; --line:#E1E7F3;
+  --brand:#10257A; --accent:#FFC700; --ok:#1C7348; --ok-soft:#E3F5EC; --bad:#B0281F; --bad-soft:#FBEAE8; --warn:#9A5800; --warn-soft:#FFF3C2;
+  --font-ar:"Cairo","Segoe UI",Tahoma,Arial,sans-serif; --font-d:"Sora","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0A1026; --surface:#121A3A; --ink:#EEF1FB; --muted:#9BA6CC; --line:#223058;
+  --ok-soft:#113524; --bad-soft:#3A1E1B; --warn-soft:#3A2E0E; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ar);direction:rtl;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+h1,h2,h3{margin:0}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+
+/* ---------- gate ---------- */
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.gate-box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:32px 26px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px -20px rgba(10,20,60,.25)}
+.gate-box h1{font-size:19px;margin-bottom:6px}
+.gate-box p{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+.gate-box input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font-size:15px;text-align:center}
+.gate-box button{width:100%;margin-top:12px;padding:13px;border:none;border-radius:11px;background:var(--brand);color:#fff;font-weight:700;font-size:15px}
+.gate-err{color:var(--bad);font-size:13px;margin-top:10px;min-height:16px}
+
+/* ---------- header ---------- */
+.topbar{background:var(--brand);color:#fff;padding:18px 0}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:17px;font-weight:800}
+.topbar .sub{color:#C7D7F8;font-size:12px;margin-top:2px}
+.lnk{color:#fff;text-decoration:underline;font-size:13px}
+
+/* ---------- token card ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px}
+.card h3{font-size:14.5px;margin-bottom:4px}
+.card .muted{color:var(--muted);font-size:12.5px;line-height:1.7}
+.tok-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tok-row input{flex:1;min-width:180px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{padding:11px 18px;border:none;border-radius:10px;font-weight:700;font-size:13.5px;background:var(--brand);color:#fff;white-space:nowrap}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* ---------- categories & grid ---------- */
+.cat-head{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.cat-head h2{font-size:17px;font-weight:800}
+.cat-head .n{color:var(--muted);font-size:12.5px;font-family:var(--font-d)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.pcard img{display:block;width:100%;aspect-ratio:910/1287;object-fit:cover;object-position:top;background:var(--line)}
+.pcard .pbar{display:flex;gap:6px;padding:8px}
+.pcard .pbar button{flex:1;padding:8px 4px;font-size:11.5px;border-radius:8px}
+.pcard .status{position:absolute;inset:0;background:rgba(11,20,66,.82);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;padding:10px;gap:6px}
+.pcard .status[hidden]{display:none}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .7s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.add-card{border:1.5px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;min-height:160px;background:transparent;color:var(--muted);font-size:13px;font-weight:700;flex-direction:column;gap:8px}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <h1>لوحة إدارة الكتالوج</h1>
+    <p>ادخلي كلمة المرور للمتابعة</p>
+    <input type="password" id="gatePw" placeholder="كلمة المرور" autocomplete="off">
+    <button id="gateBtn">دخول</button>
+    <div class="gate-err" id="gateErr"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="topbar">
+    <div class="wrap">
+      <div><h1>لوحة إدارة الكتالوج</h1><div class="sub">استبدال، حذف وإضافة صور المنتجات — التعديل بيظهر على الموقع الحقيقي مباشرة</div></div>
+      <a class="lnk" href="../index.html" target="_blank" rel="noopener">فتح الموقع ↗</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h3>الاتصال بجيت هاب</h3>
+      <p class="muted">محتاجين مفتاح وصول (Token) مرة واحدة عشان أي تعديل هنا يتحفظ فعلاً على الموقع. المفتاح بيتخزن في متصفحك انت بس، ومش بيتخزن في أي مكان تاني ومش بيظهر تاني بعد ما تحفظيه.</p>
+      <div class="tok-row">
+        <input type="password" id="tokIn" placeholder="الصق المفتاح هنا (ghp_...)" autocomplete="off">
+        <button class="btn" id="tokSave">حفظ</button>
+        <button class="btn ghost" id="tokClear" hidden>مسح الاتصال</button>
+      </div>
+      <div style="margin-top:10px"><span class="badge bad" id="tokBadge">غير متصل</span></div>
+    </div>
+
+    <div id="catsWrap"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<input type="file" id="fileInput" accept="image/*" hidden>
+
+<script>
+/* ---------- fixed repo target ---------- */
+const OWNER='specialhome2026', REPO='special-home-catalog', BRANCH='main';
+const DATA_PATH='data/products.json';
+const PASSWORD='loay@W-2027';
+
+/* ---------- gate ---------- */
+function $(s){return document.querySelector(s)}
+function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms||2600)}
+
+function tryGate(){
+  const v=$('#gatePw').value;
+  if(v===PASSWORD){sessionStorage.setItem('sh_admin_ok','1');$('#gate').hidden=true;$('#app').hidden=false;boot()}
+  else{$('#gateErr').textContent='كلمة المرور غلط'}
+}
+$('#gateBtn').addEventListener('click',tryGate);
+$('#gatePw').addEventListener('keydown',e=>{if(e.key==='Enter')tryGate()});
+if(sessionStorage.getItem('sh_admin_ok')==='1'){$('#gate').hidden=true;$('#app').hidden=false}
+
+/* ---------- github token (localStorage only, never re-displayed) ---------- */
+function getTok(){try{return localStorage.getItem('sh_gh_tok')||''}catch(e){return''}}
+function setTok(v){try{localStorage.setItem('sh_gh_tok',v)}catch(e){}}
+function clearTok(){try{localStorage.removeItem('sh_gh_tok')}catch(e){}}
+function refreshTokUI(){
+  const has=!!getTok();
+  $('#tokBadge').textContent=has?'متصل ✓':'غير متصل';
+  $('#tokBadge').className='badge '+(has?'ok':'bad');
+  $('#tokClear').hidden=!has;
+  $('#tokIn').value='';
+  $('#tokIn').placeholder=has?'متصل بالفعل — الصق مفتاح جديد لتغييره':'الصق المفتاح هنا (ghp_...)';
+}
+$('#tokSave').addEventListener('click',()=>{
+  const v=$('#tokIn').value.trim();
+  if(!v){toast('الصقي المفتاح الأول');return}
+  setTok(v);refreshTokUI();toast('تم الاتصال')
+});
+$('#tokClear').addEventListener('click',()=>{clearTok();refreshTokUI();toast('تم مسح الاتصال')});
+refreshTokUI();
+
+/* ---------- GitHub Contents API ---------- */
+async function ghGet(path){
+  const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+path+'?ref='+BRANCH,{
+    headers:{Authorization:'Bearer '+getTok(),Accept:'application/vnd.github+json'}
+  });
+  if(!r.ok)throw new Error('GET '+path+' → '+r.status);
+  return r.json();
+}
+async function ghPut(path,base64,sha,message){
+  const body={message,content:base64,branch:BRANCH};
+  if(sha)body.sha=sha;
+  const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+path,{
+    method:'PUT',
+    headers:{Authorization:'Bearer '+getTok(),Accept:'application/vnd.github+json','Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+  if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('PUT '+path+' → '+r.status+' '+t.slice(0,160))}
+  return r.json();
+}
+function b64FromBinaryString(bs){return btoa(bs)}
+function utf8ToB64(str){return btoa(unescape(encodeURIComponent(str)))}
+
+/* ---------- state ---------- */
+let DATA=null; // {categories:[...]}
+let DATA_SHA=null;
+
+async function loadData(){
+  const res=await fetch('../data/products.json?v='+Date.now());
+  DATA=await res.json();
+}
+async function loadDataSha(){
+  if(!getTok())return null;
+  try{const meta=await ghGet(DATA_PATH);return meta.sha}catch(e){return null}
+}
+async function saveData(message){
+  if(!getTok()){toast('وصّلي مفتاح جيت هاب الأول');return false}
+  const sha=await loadDataSha();
+  const json=JSON.stringify(DATA,null,2);
+  await ghPut(DATA_PATH,utf8ToB64(json),sha,message);
+  return true
+}
+
+/* ---------- image handling ---------- */
+function fileToDataURL(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(file)})}
+/* shrink to a sane width so a phone photo doesn't become a multi-MB commit */
+async function fileToPngBase64(file){
+  const url=await fileToDataURL(file);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const maxW=1100;
+  const scale=Math.min(1,maxW/img.naturalWidth);
+  const w=Math.round(img.naturalWidth*scale),h=Math.round(img.naturalHeight*scale);
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+  const dataUrl=c.toDataURL('image/png',0.92);
+  return dataUrl.split(',')[1]
+}
+
+/* ---------- actions ---------- */
+let pendingTarget=null; // {mode:'replace'|'add', catId, index}
+$('#fileInput').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file||!pendingTarget)return;
+  const t=pendingTarget;pendingTarget=null;
+  const cat=DATA.categories.find(c=>c.id===t.catId);
+  setCardBusy(t,'جارِ الرفع…');
+  try{
+    const b64=await fileToPngBase64(file);
+    if(t.mode==='replace'){
+      const path=cat.files[t.index];
+      const sha=await (async()=>{try{return (await ghGet(path)).sha}catch(e){return null}})();
+      await ghPut(path,b64,sha,'تحديث صورة منتج من لوحة الإدارة');
+      toast('تم استبدال الصورة، هتظهر على الموقع خلال دقيقة');
+    }else{
+      const path='img/custom-'+Date.now()+'.png';
+      await ghPut(path,b64,null,'إضافة منتج جديد من لوحة الإدارة');
+      cat.files.push(path);
+      await saveData('إضافة منتج جديد في '+cat.t);
+      toast('تم إضافة المنتج، هيظهر على الموقع خلال دقيقة');
+    }
+    render();
+  }catch(err){toast('حصل خطأ: '+err.message,4000);render()}
+});
+
+function setCardBusy(t,msg){
+  const el=document.querySelector('[data-cat="'+t.catId+'"][data-i="'+t.index+'"] .status');
+  if(el){el.hidden=false;el.innerHTML='<span class="spinner"></span>'+msg}
+}
+
+function askReplace(catId,index){
+  pendingTarget={mode:'replace',catId,index};
+  $('#fileInput').click();
+}
+function askAdd(catId){
+  pendingTarget={mode:'add',catId,index:-1};
+  $('#fileInput').click();
+}
+async function doDelete(catId,index){
+  const cat=DATA.categories.find(c=>c.id===catId);
+  const path=cat.files[index];
+  if(!confirm('تحذف المنتج ده من الموقع؟ (الصورة نفسها هتفضل موجودة على جيت هاب بس هتختفي من الموقع)'))return;
+  cat.files.splice(index,1);
+  try{
+    await saveData('حذف منتج من '+cat.t);
+    toast('تم الحذف، هيختفي من الموقع خلال دقيقة');
+    render();
+  }catch(err){toast('حصل خطأ: '+err.message,4000);cat.files.splice(index,0,path);render()}
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(!DATA){return}
+  $('#catsWrap').innerHTML=DATA.categories.map(cat=>
+    '<div class="cat-head"><h2>'+cat.t+'</h2><span class="n">'+cat.files.length+' منتج</span></div>'+
+    '<div class="grid">'+
+      cat.files.map((f,i)=>
+        '<div class="pcard">'+
+          '<img src="../'+f+'?v='+Date.now()+'" alt="">'+
+          '<div class="status" hidden></div>'+
+          '<div class="pbar">'+
+            '<button class="btn ghost" data-act="replace" data-cat="'+cat.id+'" data-i="'+i+'">استبدال</button>'+
+            '<button class="btn danger" data-act="delete" data-cat="'+cat.id+'" data-i="'+i+'">حذف</button>'+
+          '</div>'+
+        '</div>'
+      ).join('')+
+      '<button class="add-card" data-act="add" data-cat="'+cat.id+'">+ <span>إضافة منتج</span></button>'+
+    '</div>'
+  ).join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act,catId=b.dataset.cat,i=+b.dataset.i;
+  if(!getTok()&&act!=='add'){toast('وصّلي مفتاح جيت هاب الأول (فوق)');return}
+  if(act==='replace')askReplace(catId,i);
+  if(act==='delete')doDelete(catId,i);
+  if(act==='add'){if(!getTok()){toast('وصّلي مفتاح جيت هاب الأول (فوق)');return}askAdd(catId)}
+});
+
+async function boot(){
+  await loadData();
+  render();
+}
+if(!$('#app').hidden)boot();
+</script>
+</body>
+</html>
